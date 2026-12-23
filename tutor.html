@@ -967,9 +967,14 @@ async function speak(text, languageCode) {
     } catch (error) {
         if (requestId === speechRequestId) {
             console.error("Text-to-speech error:", error);
-            status.textContent =
-                "Voice error: " + error.message +
-                " Check that Flask is running and your internet is connected.";
+            if ("speechSynthesis" in window) {
+                const fallback = new SpeechSynthesisUtterance(text);
+                fallback.lang = languageCode || "en-IN";
+                window.speechSynthesis.speak(fallback);
+                status.textContent = "Playing browser voice (offline fallback).";
+            } else {
+                status.textContent = "Voice is unavailable in this browser.";
+            }
         }
     }
 }
